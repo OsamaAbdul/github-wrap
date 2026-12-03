@@ -114,6 +114,7 @@ export function WrappedExperience({
   const [index, setIndex] = React.useState(0);
   const [direction, setDirection] = React.useState(1);
   const [playing, setPlaying] = React.useState(!reduceMotion);
+  const [shareOpen, setShareOpen] = React.useState(false);
   const progress = useMotionValue(0);
 
   const count = slides.length;
@@ -132,7 +133,7 @@ export function WrappedExperience({
 
   /* Autoplay: rAF-driven so the progress bar and the timer never desync. */
   React.useEffect(() => {
-    if (!playing) return;
+    if (!playing || shareOpen) return;
     let frame = 0;
     let last = performance.now();
 
@@ -154,7 +155,7 @@ export function WrappedExperience({
 
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [playing, index, count, progress]);
+  }, [playing, shareOpen, index, count, progress]);
 
   /* Keyboard navigation. */
   React.useEffect(() => {
@@ -303,7 +304,12 @@ export function WrappedExperience({
             <ChevronLeft className="size-5" />
           </motion.button>
 
-          <ShareModal data={data} trigger={<ShareTriggerButton />} />
+          <ShareModal
+            data={data}
+            open={shareOpen}
+            onOpenChange={setShareOpen}
+            trigger={<ShareTriggerButton />}
+          />
 
           <motion.button
             type="button"

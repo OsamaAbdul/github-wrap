@@ -326,11 +326,21 @@ export function ShareModal({
   );
 }
 
-export function ShareTriggerButton() {
+export const ShareTriggerButton = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<typeof Button>
+>(function ShareTriggerButton({ className, ...props }, ref) {
   return (
-    <Button type="button" variant="primary" size="sm" className="h-10 px-5 text-xs sm:text-sm">
+    <Button
+      ref={ref}
+      type="button"
+      variant="primary"
+      size="sm"
+      className={`h-10 px-5 text-xs sm:text-sm ${className ?? ""}`}
+      {...props}
+    >
       <Share2 className="size-3.5 sm:size-4" aria-hidden="true" />
       <span>Share &amp; export</span>
     </Button>
   );
-}
+});
