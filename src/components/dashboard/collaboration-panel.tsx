@@ -1,5 +1,6 @@
 import { GitMerge, GitPullRequest, MessageSquare, Users } from "lucide-react";
 
+import { AnimatedBar, Reveal } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import { formatNumber } from "@/lib/format";
 import { formatPercent } from "@/lib/utils";
@@ -17,7 +18,7 @@ function Row({
   hint: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3.5">
+    <div className="flex items-start justify-between gap-4 rounded-xl px-2 py-3.5 transition-colors duration-200 hover:bg-white/[0.03]">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex rounded-lg border border-border-strong bg-surface-2 p-1.5">
           <Icon className="size-3.5 text-accent-2" aria-hidden="true" />
@@ -47,7 +48,7 @@ export function CollaborationPanel({ data }: { data: WrappedData }) {
         />
       </div>
 
-      <div className="glass mt-4 rounded-2xl p-5">
+      <Reveal className="glass mt-4 rounded-2xl p-5">
         <div className="divide-y divide-border">
           <Row
             icon={GitPullRequest}
@@ -97,10 +98,10 @@ export function CollaborationPanel({ data }: { data: WrappedData }) {
                 {formatPercent(collaboration.mergeRate, 0)}
               </p>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,#ffffff,#9a9a9a)]"
-                style={{ width: `${Math.min(100, collaboration.mergeRate * 100)}%` }}
+            <div className="mt-2.5">
+              <AnimatedBar
+                percent={Math.min(100, collaboration.mergeRate * 100)}
+                trackClassName="h-2"
               />
             </div>
             <p className="mt-2 text-xs text-muted-2">
@@ -110,7 +111,7 @@ export function CollaborationPanel({ data }: { data: WrappedData }) {
             </p>
           </div>
         ) : null}
-      </div>
+      </Reveal>
     </section>
   );
 }

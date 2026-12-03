@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import { ConnectButton } from "@/components/shared/connect-button";
+import { Reveal } from "@/components/shared/motion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSession } from "@/lib/session";
@@ -25,7 +26,7 @@ async function CtaAction({ enabled }: { enabled: boolean }) {
 export function FinalCta({ enabled }: { enabled: boolean }) {
   return (
     <section className="py-24 text-center">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <Reveal scale={0.98} className="mx-auto max-w-4xl px-4 sm:px-6">
         <h2 className="text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
           Experience <span className="text-gradient">GitHub Wrapped.</span>
           <br />
@@ -47,7 +48,7 @@ export function FinalCta({ enabled }: { enabled: boolean }) {
             </Link>
           </Button>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -5,9 +5,11 @@ import { LayoutDashboard, Sparkles } from "lucide-react";
 
 import { ConnectButton, SignOutButton } from "@/components/shared/connect-button";
 import { Logo } from "@/components/shared/logo";
+import { Pressable } from "@/components/shared/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSession, type AppSession } from "@/lib/session";
 import { MobileMenu } from "./mobile-menu";
+import { NavLinks, NavScrollShell } from "./navbar-client";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -23,28 +25,34 @@ function NavActions({ session, enabled }: { session: AppSession | null; enabled:
 
   return (
     <>
-      <Link
-        href="/dashboard"
-        className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-wider text-white/80 transition-colors hover:text-white lg:inline-flex"
-      >
-        <LayoutDashboard className="size-3.5" aria-hidden="true" />
-        Dashboard
-      </Link>
-      <Link
-        href="/wrapped"
-        className="shine hidden items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider transition-transform hover:scale-105 sm:inline-flex"
-      >
-        <Sparkles className="size-3.5" aria-hidden="true" />
-        My Wrapped
-      </Link>
+      <Pressable hoverScale={1.04} tapScale={0.95} className="hidden lg:inline-flex">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-wider text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <LayoutDashboard className="size-3.5" aria-hidden="true" />
+          Dashboard
+        </Link>
+      </Pressable>
+      <Pressable hoverScale={1.04} tapScale={0.95} className="hidden sm:inline-flex">
+        <Link
+          href="/wrapped"
+          className="shine inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider"
+        >
+          <Sparkles className="size-3.5" aria-hidden="true" />
+          My Wrapped
+        </Link>
+      </Pressable>
       {session.image ? (
-        <Image
-          src={session.image}
-          alt={`${session.login}'s avatar`}
-          width={32}
-          height={32}
-          className="hidden size-8 rounded-full border border-white/20 sm:block"
-        />
+        <Pressable hoverScale={1.08} tapScale={0.94} className="hidden sm:inline-flex">
+          <Image
+            src={session.image}
+            alt={`${session.login}'s avatar`}
+            width={32}
+            height={32}
+            className="size-8 rounded-full border border-white/20"
+          />
+        </Pressable>
       ) : null}
       <SignOutButton className="hidden sm:inline-flex" />
     </>
@@ -59,37 +67,25 @@ async function NavSession({ enabled }: { enabled: boolean }) {
 
 export function Navbar({ enabled }: { enabled: boolean }) {
   return (
-    <header className="fixed left-0 right-0 top-0 z-50">
-      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <Logo
-            size={26}
-            className="shine rounded-full px-4 py-2.5 transition-transform hover:scale-105"
-            wordmarkClassName="text-black"
-          />
+    <NavScrollShell>
+      <Pressable hoverScale={1.04} tapScale={0.96}>
+        <Logo
+          size={26}
+          className="shine rounded-full px-4 py-2"
+          wordmarkClassName="text-black"
+        />
+      </Pressable>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-3 md:flex">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white/80 transition-colors hover:text-white"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+      <NavLinks links={NAV_LINKS} />
 
-          <div className="flex items-center gap-3">
-            <Suspense fallback={<Skeleton className="h-9 w-44 rounded-full" />}>
-              <NavSession enabled={enabled} />
-            </Suspense>
-            <div className="md:hidden">
-              <MobileMenu links={NAV_LINKS} />
-            </div>
-          </div>
+      <div className="flex items-center gap-2.5">
+        <Suspense fallback={<Skeleton className="h-9 w-44 rounded-full" />}>
+          <NavSession enabled={enabled} />
+        </Suspense>
+        <div className="md:hidden">
+          <MobileMenu links={NAV_LINKS} />
         </div>
       </div>
-    </header>
+    </NavScrollShell>
   );
 }

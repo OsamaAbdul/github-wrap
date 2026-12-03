@@ -1,5 +1,7 @@
 import { Database, Info, ShieldCheck } from "lucide-react";
 
+import { LiftCard, Reveal, StaggerChild, StaggerGroup } from "@/components/shared/motion";
+
 const SOURCES = [
   {
     title: "Contribution graph",
@@ -26,7 +28,7 @@ const SOURCES = [
 export function Methodology({ notices }: { notices: string[] }) {
   return (
     <section aria-label="How the numbers are produced">
-      <div className="glass rounded-3xl p-6 sm:p-8">
+      <Reveal className="glass rounded-3xl p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <span className="inline-flex rounded-2xl border border-border-strong bg-surface-2 p-2.5">
             <Database className="size-5 text-accent-2" aria-hidden="true" />
@@ -40,14 +42,21 @@ export function Methodology({ notices }: { notices: string[] }) {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <StaggerGroup className="mt-6 grid gap-4 md:grid-cols-2" staggerDelay={0.06}>
           {SOURCES.map((source) => (
-            <div key={source.title} className="rounded-2xl border border-border bg-surface/60 p-4">
-              <h3 className="text-sm font-semibold">{source.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted">{source.detail}</p>
-            </div>
+            <StaggerChild key={source.title} y={14} className="h-full">
+              <LiftCard
+                hoverY={-3}
+                className="h-full rounded-2xl border border-border bg-surface/60 transition-colors duration-200 hover:border-white/20"
+              >
+                <div className="p-4">
+                  <h3 className="text-sm font-semibold">{source.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">{source.detail}</p>
+                </div>
+              </LiftCard>
+            </StaggerChild>
           ))}
-        </div>
+        </StaggerGroup>
 
         {notices.length > 0 ? (
           <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-amber/25 bg-amber/5 p-4">
@@ -66,7 +75,7 @@ export function Methodology({ notices }: { notices: string[] }) {
           encrypted, HTTP-only cookie and is never sent to the browser. Not affiliated with GitHub,
           Inc.
         </p>
-      </div>
+      </Reveal>
     </section>
   );
 }

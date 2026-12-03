@@ -1,10 +1,9 @@
-import Image from "next/image";
-
 import { GithubMark } from "@/components/shared/github-icon";
 import { LogoMark } from "@/components/shared/logo";
 import { formatNumber } from "@/lib/format";
 import { monoFromHex } from "@/lib/utils";
 import type { WrappedData } from "@/lib/analytics/types";
+import { toExportableAvatarUrl } from "./id-card";
 
 /**
  * The shareable summary card. Purely presentational (no client hooks) so it can
@@ -12,6 +11,7 @@ import type { WrappedData } from "@/lib/analytics/types";
  */
 export function SummaryCard({ data }: { data: WrappedData }) {
   const topLanguage = data.languages.languages[0];
+  const avatarSrc = toExportableAvatarUrl(data.profile.avatarUrl || null);
 
   const stats: Array<{ label: string; value: string }> = [
     { label: "Contributions", value: formatNumber(data.activity.totalContributions) },
@@ -41,14 +41,16 @@ export function SummaryCard({ data }: { data: WrappedData }) {
         </div>
 
         <div className="relative mt-8 flex items-center gap-4">
-          {data.profile.avatarUrl ? (
-            <Image
-              src={data.profile.avatarUrl}
-              alt=""
+          {avatarSrc ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={avatarSrc}
+              alt={`${data.profile.login}'s avatar`}
               width={64}
               height={64}
               crossOrigin="anonymous"
-              className="size-16 rounded-2xl border-2 border-black/20 grayscale"
+              decoding="sync"
+              className="size-16 rounded-2xl border-2 border-black/20 object-cover"
             />
           ) : (
             <div className="size-16 rounded-2xl border-2 border-black/20 bg-black/10" />

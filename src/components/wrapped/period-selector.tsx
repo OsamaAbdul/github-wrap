@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { CalendarRange, Loader2 } from "lucide-react";
 
+import { SOFT_SPRING, SPRING } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 import type { PeriodOption } from "@/lib/analytics/period";
 
@@ -24,6 +26,8 @@ export function PeriodSelector({
 }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
+  const reduceMotion = useReducedMotion();
+  const layoutId = React.useId();
 
   return (
     <div
@@ -41,7 +45,7 @@ export function PeriodSelector({
       {periods.map((period) => {
         const active = period.id === currentPeriodId;
         return (
-          <button
+          <motion.button
             key={period.id}
             type="button"
             aria-pressed={active}
@@ -52,18 +56,28 @@ export function PeriodSelector({
                 router.push(`${basePath}?period=${encodeURIComponent(period.id)}`);
               });
             }}
+            whileHover={pending || reduceMotion ? undefined : { scale: 1.03 }}
+            whileTap={pending || reduceMotion ? undefined : { scale: 0.95 }}
+            transition={SPRING}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-extrabold transition-all sm:text-sm",
-              active
-                ? "shine shadow-glow"
-                : "text-muted hover:bg-white/10 hover:text-foreground",
+              "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors sm:text-sm",
+              active ? "text-[#050505]" : "text-muted hover:bg-white/10 hover:text-foreground",
               pending && !active ? "opacity-60" : null,
             )}
             title={period.range}
           >
-            {period.label}
-            {pending && active ? <Loader2 className="size-3 animate-spin" aria-hidden="true" /> : null}
-          </button>
+            {active ? (
+              <motion.span
+                layoutId={`period-active-pill-${layoutId}`}
+                transition={SOFT_SPRING}
+                className="shine shadow-glow pointer-events-none absolute inset-0 rounded-full"
+              />
+            ) : null}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              {period.label}
+              {pending && active ? <Loader2 className="size-3 animate-spin" aria-hidden="true" /> : null}
+            </span>
+          </motion.button>
         );
       })}
     </div>

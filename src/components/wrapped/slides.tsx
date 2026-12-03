@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarDays,
   Flame,
@@ -16,6 +17,7 @@ import {
 
 import { AnimatedCounter } from "@/components/shared/animated-counter";
 import { GithubMark } from "@/components/shared/github-icon";
+import { AnimatedBar, EASE, FadeInChild, FadeInGroup, SPRING } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import { Badge } from "@/components/ui/badge";
 import { formatNumber, pluralize } from "@/lib/format";
@@ -56,30 +58,37 @@ function SlideFrame({
   align?: "center" | "left";
 }) {
   return (
-    <div
+    <FadeInGroup
+      staggerDelay={0.07}
       className={cn(
         "flex h-full flex-col justify-center px-6 py-10 sm:px-10",
         align === "center" ? "items-center text-center" : "items-start text-left",
       )}
     >
       {eyebrow ? (
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-accent-2">{eyebrow}</p>
+        <FadeInChild y={12}>
+          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-accent-2">{eyebrow}</p>
+        </FadeInChild>
       ) : null}
-      <h2 className="mt-3 max-w-[22ch] text-[clamp(1.65rem,5.4vw,2.6rem)] font-semibold leading-[1.12] tracking-tight">
-        {title}
-      </h2>
+      <FadeInChild y={16}>
+        <h2 className="mt-3 max-w-[22ch] text-[clamp(1.65rem,5.4vw,2.6rem)] font-semibold leading-[1.12] tracking-tight">
+          {title}
+        </h2>
+      </FadeInChild>
       {subtitle ? (
-        <p className={cn("mt-3 max-w-[38ch] text-sm leading-relaxed text-muted sm:text-base", align === "center" && "mx-auto")}>
-          {subtitle}
-        </p>
+        <FadeInChild y={14}>
+          <p className={cn("mt-3 max-w-[38ch] text-sm leading-relaxed text-muted sm:text-base", align === "center" && "mx-auto")}>
+            {subtitle}
+          </p>
+        </FadeInChild>
       ) : null}
-      {children ? <div className="mt-7 w-full">{children}</div> : null}
+      {children ? <FadeInChild y={18} className="mt-7 w-full">{children}</FadeInChild> : null}
       {source ? (
-        <div className="mt-7">
+        <FadeInChild y={12} className="mt-7">
           <SourceBadge source={source} method={method} />
-        </div>
+        </FadeInChild>
       ) : null}
-    </div>
+    </FadeInGroup>
   );
 }
 
@@ -96,8 +105,15 @@ function MiniStat({
   accent: string;
   suffix?: string;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <div className="glass rounded-2xl p-4 text-left">
+    <motion.div
+      whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      transition={SPRING}
+      className="glass rounded-2xl p-4 text-left transition-colors hover:border-white/25"
+    >
       <div className="flex items-center gap-2 text-muted">
         <span className={cn("inline-flex", accent)}>{icon}</span>
         <p className="text-[11px] font-medium uppercase tracking-wider">{label}</p>
@@ -106,7 +122,7 @@ function MiniStat({
         <StatValue value={value} />
         {suffix ? <span className="ml-1 text-sm font-normal text-muted">{suffix}</span> : null}
       </p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -121,14 +137,21 @@ function MiniTextStat({
   icon: React.ReactNode;
   accent: string;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <div className="glass rounded-2xl p-4 text-left">
+    <motion.div
+      whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      transition={SPRING}
+      className="glass rounded-2xl p-4 text-left transition-colors hover:border-white/25"
+    >
       <div className="flex items-center gap-2 text-muted">
         <span className={cn("inline-flex", accent)}>{icon}</span>
         <p className="text-[11px] font-medium uppercase tracking-wider">{label}</p>
       </div>
       <p className="mt-2 truncate text-lg font-semibold">{text ?? "—"}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -137,11 +160,13 @@ function BarRow({
   share,
   color,
   value,
+  delay = 0,
 }: {
   label: string;
   share: number;
   color: string;
   value?: React.ReactNode;
+  delay?: number;
 }) {
   return (
     <div className="text-left">
@@ -151,10 +176,13 @@ function BarRow({
           {value ?? formatPercent(share)}
         </p>
       </div>
-      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-3">
-        <div
-          className="h-full rounded-full transition-[width] duration-700"
-          style={{ width: `${Math.max(3, share * 100)}%`, backgroundColor: color }}
+      <div className="mt-1.5">
+        <AnimatedBar
+          percent={Math.max(3, share * 100)}
+          color={color}
+          delay={delay}
+          trigger="mount"
+          trackClassName="h-2 bg-surface-3"
         />
       </div>
     </div>
@@ -266,6 +294,7 @@ function ActivitySlide({ data }: { data: WrappedData }) {
 function JourneySlide({ data }: { data: WrappedData }) {
   const months = data.trends.monthly;
   const max = Math.max(1, ...months.map((month) => month.total));
+  const reduceMotion = useReducedMotion();
 
   return (
     <SlideFrame
@@ -278,11 +307,17 @@ function JourneySlide({ data }: { data: WrappedData }) {
       {months.length > 0 ? (
         <div className="glass rounded-2xl p-5">
           <div className="flex h-36 items-end gap-1.5">
-            {months.map((month) => (
-              <div key={month.key} className="group flex flex-1 flex-col items-center gap-2">
-                <div
-                  className="w-full rounded-t-lg bg-[linear-gradient(180deg,#ffffff,#7a7a7a)] transition-all duration-500"
+            {months.map((month, index) => (
+              <div key={month.key} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
+                <motion.div
+                  className="w-full origin-bottom rounded-t-lg bg-[linear-gradient(180deg,#ffffff,#7a7a7a)]"
                   style={{ height: `${Math.max(4, (month.total / max) * 100)}%` }}
+                  initial={reduceMotion ? false : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  whileHover={reduceMotion ? undefined : { scaleY: 1.08 }}
+                  transition={{
+                    scaleY: { duration: 0.55, delay: 0.15 + index * 0.035, ease: EASE },
+                  }}
                   title={`${month.label}: ${month.total}`}
                 />
                 <span className="text-[9px] font-medium uppercase tracking-wide text-muted-2">
@@ -347,6 +382,7 @@ function MonthSlide({ data }: { data: WrappedData }) {
               share={month.total / Math.max(1, top[0].total)}
               color={monoShade(index, 3)}
               value={`${formatNumber(month.total)} contributions`}
+              delay={0.12 + index * 0.08}
             />
           ))}
         </div>
@@ -386,6 +422,7 @@ function LanguageSlide({ data }: { data: WrappedData }) {
               label={language.name}
               share={language.percent}
               color={monoFromHex(language.color) ?? monoShade(index, languages.length)}
+              delay={0.1 + index * 0.07}
             />
           ))}
         </div>
@@ -412,12 +449,15 @@ function ReposSlide({ data }: { data: WrappedData }) {
       {repos.length > 0 ? (
         <div className="mx-auto w-full max-w-md space-y-3">
           {repos.map((repo, index) => (
-            <a
+            <motion.a
               key={repo.nameWithOwner}
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass block rounded-2xl p-4 text-left transition-colors hover:border-border-strong"
+              whileHover={{ y: -3, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SPRING}
+              className="glass block rounded-2xl p-4 text-left transition-colors hover:border-white/30"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="truncate text-sm font-semibold">
@@ -446,7 +486,7 @@ function ReposSlide({ data }: { data: WrappedData }) {
                   </>
                 ) : null}
               </div>
-            </a>
+            </motion.a>
           ))}
         </div>
       ) : null}
@@ -502,10 +542,12 @@ function CollaborationSlide({ data }: { data: WrappedData }) {
               {formatPercent(collaboration.mergeRate, 0)}
             </p>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-3">
-            <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#ffffff,#9a9a9a)]"
-              style={{ width: `${Math.min(100, collaboration.mergeRate * 100)}%` }}
+          <div className="mt-2">
+            <AnimatedBar
+              percent={Math.min(100, collaboration.mergeRate * 100)}
+              trigger="mount"
+              delay={0.2}
+              trackClassName="h-2 bg-surface-3"
             />
           </div>
           <p className="mt-2 text-xs text-muted-2">

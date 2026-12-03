@@ -7,9 +7,11 @@ import { ArrowRight } from "lucide-react";
 import { AuroraBackground } from "@/components/shared/aurora-background";
 import { GithubMark } from "@/components/shared/github-icon";
 import { LogoMark } from "@/components/shared/logo";
+import { FadeIn, Pressable, Reveal } from "@/components/shared/motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { GitHubIdCard, idCardDataFromPayload } from "@/components/wrapped/id-card";
+import { idCardDataFromPayload } from "@/components/wrapped/id-card";
+import { ShareableIdCardShowcase } from "@/components/wrapped/shareable-id-card";
 import { decodeSharePayload, type SharePayload } from "@/lib/share";
 
 type Params = Promise<{ data: string }>;
@@ -43,18 +45,21 @@ export default async function SharePage({ params }: { params: Params }) {
 
       <div className="relative w-full max-w-2xl">
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <LogoMark size={28} />
-            <span className="text-sm font-semibold">
-              GitHub <span className="text-gradient">Wrapped</span>
-            </span>
-          </Link>
+          <Pressable hoverScale={1.04} tapScale={0.96}>
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <LogoMark size={28} />
+              <span className="text-sm font-semibold">
+                GitHub <span className="text-gradient">Wrapped</span>
+              </span>
+            </Link>
+          </Pressable>
           <Badge variant="glass" className="px-3 py-1 text-xs">
             Shared summary
           </Badge>
         </div>
 
-        <section className="glass mt-6 overflow-hidden rounded-3xl">
+        <FadeIn y={20}>
+          <section className="glass mt-6 overflow-hidden rounded-3xl">
           <div className="bg-[linear-gradient(135deg,#ffffff_0%,#ececec_45%,#cfcfcf_100%)] px-7 py-8 text-black">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-black/60">
               GitHub Wrapped · {payload.p}
@@ -75,12 +80,8 @@ export default async function SharePage({ params }: { params: Params }) {
           </div>
 
           <div className="px-7 py-7">
-            {/* the shareable ID card */}
-            <div className="mx-auto h-[405px] w-[324px] overflow-hidden sm:h-[675px] sm:w-[540px]">
-              <div className="origin-top-left scale-[0.6] sm:scale-100">
-                <GitHubIdCard data={idCardDataFromPayload(payload)} />
-              </div>
-            </div>
+            {/* the shareable hanging ID card with 3D hover tilt & PNG download */}
+            <ShareableIdCardShowcase data={idCardDataFromPayload(payload)} />
 
             <p className="mt-6 border-t border-border pt-5 text-xs leading-relaxed text-muted-2">
               This card contains only the headline numbers the author chose to share - no tokens,
@@ -89,24 +90,27 @@ export default async function SharePage({ params }: { params: Params }) {
             </p>
           </div>
         </section>
+        </FadeIn>
 
-        <section className="glass mt-6 rounded-3xl p-7 text-center">
-          <h2 className="text-xl font-semibold tracking-tight">
-            Curious about your own year in code?
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-            Connect your GitHub account and turn your commits, pull requests and streaks into your
-            own Wrapped story.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/">
-                Get your GitHub Wrapped
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-        </section>
+        <Reveal delay={0.1}>
+          <section className="glass mt-6 rounded-3xl p-7 text-center">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Curious about your own year in code?
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+              Connect your GitHub account and turn your commits, pull requests and streaks into your
+              own Wrapped story.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/">
+                  Get your GitHub Wrapped
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        </Reveal>
       </div>
     </main>
   );

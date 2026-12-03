@@ -6,6 +6,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { LiftCard, Reveal, StaggerChild, StaggerGroup } from "@/components/shared/motion";
+
 const PILLARS: Array<{
   icon: LucideIcon;
   emoji: string;
@@ -77,7 +79,7 @@ const PILLARS: Array<{
 export function Pillars() {
   return (
     <section id="features" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
-      <div className="mx-auto mb-16 max-w-3xl text-center">
+      <Reveal className="mx-auto mb-16 max-w-3xl text-center">
         <p className="text-xs font-black uppercase tracking-[0.22em] text-white/70">
           Everything inside
         </p>
@@ -88,46 +90,51 @@ export function Pillars() {
           Not a vanity dashboard — a data story. Direct metrics, clearly labelled estimates,
           and zero invented numbers.
         </p>
-      </div>
+      </Reveal>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+      <StaggerGroup className="grid grid-cols-1 gap-8 md:grid-cols-2" staggerDelay={0.09}>
         {PILLARS.map((pillar) => (
-          <article
-            key={pillar.title}
-            className="glass group flex flex-col justify-between rounded-3xl p-8 shadow-xl transition-all hover:border-white/30 sm:p-10"
-          >
-            <div>
-              <div className="mb-6 flex items-center gap-3">
-                <span className="inline-block rounded-2xl border border-white/10 bg-black/40 p-3 text-3xl">
-                  {pillar.emoji}
-                </span>
-                <h3 className="text-2xl font-extrabold text-white sm:text-3xl">{pillar.title}</h3>
-              </div>
+          <StaggerChild key={pillar.title} className="h-full">
+            <LiftCard
+              hoverY={-6}
+              sweep
+              className="glass h-full rounded-3xl shadow-xl transition-colors duration-300 hover:border-white/30"
+            >
+              <article className="flex h-full flex-col justify-between p-8 sm:p-10">
+                <div>
+                  <div className="mb-6 flex items-center gap-3">
+                    <span className="inline-block rounded-2xl border border-white/10 bg-black/40 p-3 text-3xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                      {pillar.emoji}
+                    </span>
+                    <h3 className="text-2xl font-extrabold text-white sm:text-3xl">{pillar.title}</h3>
+                  </div>
 
-              <h4 className="mb-3 text-lg font-bold leading-snug text-white">{pillar.headline}</h4>
-              <p className="mb-8 text-sm leading-relaxed text-[#a1a1a1]">{pillar.body}</p>
+                  <h4 className="mb-3 text-lg font-bold leading-snug text-white">{pillar.headline}</h4>
+                  <p className="mb-8 text-sm leading-relaxed text-[#a1a1a1]">{pillar.body}</p>
 
-              <ul className="mb-8 space-y-3.5">
-                {pillar.checklist.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
-                      <pillar.icon className="size-3" aria-hidden="true" />
-                    </div>
-                    <span className="text-sm text-neutral-200">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                  <ul className="mb-8 space-y-3.5">
+                    {pillar.checklist.map((item) => (
+                      <li key={item} className="flex items-start gap-3">
+                        <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors duration-300 group-hover:bg-white/25">
+                          <pillar.icon className="size-3" aria-hidden="true" />
+                        </div>
+                        <span className="text-sm text-neutral-200">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.08] pt-6 text-xs text-[#a1a1a1]">
-              <span>{pillar.chapter}</span>
-              <span className="font-bold text-white transition-transform group-hover:translate-x-1">
-                Explore →
-              </span>
-            </div>
-          </article>
+                <div className="flex items-center justify-between border-t border-white/[0.08] pt-6 text-xs text-[#a1a1a1]">
+                  <span>{pillar.chapter}</span>
+                  <span className="font-bold text-white transition-transform duration-300 group-hover:translate-x-1.5">
+                    Explore →
+                  </span>
+                </div>
+              </article>
+            </LiftCard>
+          </StaggerChild>
         ))}
-      </div>
+      </StaggerGroup>
     </section>
   );
 }

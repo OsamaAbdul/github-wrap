@@ -1,10 +1,16 @@
+"use client";
+
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
+import { motion, useReducedMotion } from "framer-motion";
 
+import { SPRING } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg" | "icon";
+
+const MotionSlot = motion.create(Slot);
 
 const variantClasses: Record<Variant, string> = {
   primary:
@@ -25,7 +31,11 @@ const sizeClasses: Record<Size, string> = {
   icon: "h-10 w-10 rounded-full",
 };
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"
+  > {
   variant?: Variant;
   size?: Size;
   asChild?: boolean;
@@ -33,19 +43,53 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", asChild = false, loading = false, disabled, children, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+  (
+    {
+      className,
+      variant = "primary",
+      size = "md",
+      asChild = false,
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const reduceMotion = useReducedMotion();
+    const isDisabled = Boolean(disabled || loading);
+    const interactive = !isDisabled && !reduceMotion;
+
+    const motionProps = interactive
+      ? {
+          whileHover: { scale: 1.025, y: -1 },
+          whileTap: { scale: 0.96, y: 0 },
+          transition: SPRING,
+        }
+      : {};
+
+    const classes = cn(
+      "inline-flex items-center justify-center whitespace-nowrap transition-colors duration-200 select-none",
+      "disabled:pointer-events-none disabled:opacity-50",
+      variantClasses[variant],
+      sizeClasses[size],
+      className,
+    );
+
+    if (asChild) {
+      return (
+        <MotionSlot ref={ref} className={classes} {...motionProps} {...props}>
+          {children}
+        </MotionSlot>
+      );
+    }
+
     return (
-      <Comp
+      <motion.button
         ref={ref}
-        className={cn(
-          "inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 select-none active:scale-[0.97]",
-          "disabled:pointer-events-none disabled:opacity-50",
-          variantClasses[variant],
-          sizeClasses[size],
-          className,
-        )}
-        disabled={disabled || loading}
+        className={classes}
+        disabled={isDisabled}
+        {...motionProps}
         {...props}
       >
         {loading ? (
@@ -59,7 +103,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           children
         )}
-      </Comp>
+      </motion.button>
     );
   },
 );

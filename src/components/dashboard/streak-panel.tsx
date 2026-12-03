@@ -1,6 +1,7 @@
 import { CalendarX2, Flame, TrendingUp, Trophy } from "lucide-react";
 
 import { AnimatedCounter } from "@/components/shared/animated-counter";
+import { AnimatedBar, LiftCard, Reveal, StaggerChild, StaggerGroup } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import { formatNumber } from "@/lib/format";
 import type { WrappedData } from "@/lib/analytics/types";
@@ -52,39 +53,49 @@ export function StreakPanel({ data }: { data: WrappedData }) {
         />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <StaggerGroup className="mt-4 grid gap-4 sm:grid-cols-2" staggerDelay={0.06}>
         {tiles.map((tile) => (
-          <article key={tile.label} className="glass rounded-2xl p-5">
-            <div className="flex items-center gap-2.5 text-muted">
-              <tile.icon className="size-4 text-accent-2" aria-hidden="true" />
-              <h3 className="text-xs font-medium uppercase tracking-wider">{tile.label}</h3>
-            </div>
-            <p className="mt-3 text-2xl font-semibold tabular-nums">
-              <AnimatedCounter value={tile.value} format="number" />
-              <span className="ml-1.5 text-xs font-normal text-muted">{tile.suffix}</span>
-            </p>
-            <p className="mt-1.5 text-xs text-muted-2">{tile.detail}</p>
-          </article>
+          <StaggerChild key={tile.label} y={16}>
+            <LiftCard
+              hoverY={-4}
+              className="glass rounded-2xl transition-colors duration-200 hover:border-white/25"
+            >
+              <article className="p-5">
+                <div className="flex items-center gap-2.5 text-muted">
+                  <tile.icon
+                    className="size-4 text-accent-2 transition-transform duration-300 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                  <h3 className="text-xs font-medium uppercase tracking-wider">{tile.label}</h3>
+                </div>
+                <p className="mt-3 text-2xl font-semibold tabular-nums">
+                  <AnimatedCounter value={tile.value} format="number" />
+                  <span className="ml-1.5 text-xs font-normal text-muted">{tile.suffix}</span>
+                </p>
+                <p className="mt-1.5 text-xs text-muted-2">{tile.detail}</p>
+              </article>
+            </LiftCard>
+          </StaggerChild>
         ))}
-      </div>
+      </StaggerGroup>
 
       {streaks.topDays.length > 0 ? (
-        <div className="glass mt-4 rounded-2xl p-5">
+        <Reveal delay={0.08} className="glass mt-4 rounded-2xl p-5">
           <h3 className="text-xs font-medium uppercase tracking-wider text-muted">
             Your top 5 days
           </h3>
-          <ol className="mt-3 space-y-2">
+          <ol className="mt-3 space-y-2.5">
             {streaks.topDays.map((day, index) => (
-              <li key={day.date} className="flex items-center gap-3">
+              <li
+                key={day.date}
+                className="flex items-center gap-3 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04]"
+              >
                 <span className="w-4 shrink-0 text-xs tabular-nums text-muted-2">{index + 1}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,#ffffff,#9a9a9a)]"
-                    style={{
-                      width: `${Math.max(4, (day.count / Math.max(1, streaks.topDays[0].count)) * 100)}%`,
-                    }}
-                  />
-                </div>
+                <AnimatedBar
+                  percent={Math.max(4, (day.count / Math.max(1, streaks.topDays[0].count)) * 100)}
+                  trackClassName="h-2 flex-1"
+                  delay={index * 0.06}
+                />
                 <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted">
                   {formatNumber(day.count)}
                 </span>
@@ -92,7 +103,7 @@ export function StreakPanel({ data }: { data: WrappedData }) {
               </li>
             ))}
           </ol>
-        </div>
+        </Reveal>
       ) : null}
 
       <p className="mt-4 text-xs leading-relaxed text-muted-2">

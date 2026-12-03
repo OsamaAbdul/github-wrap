@@ -1,9 +1,7 @@
-import Image from "next/image";
-
 import { GithubMark } from "@/components/shared/github-icon";
 import { LogoMark } from "@/components/shared/logo";
 import { formatNumber } from "@/lib/format";
-import { cardSerial, type IdCardData } from "./id-card";
+import { cardSerial, toExportableAvatarUrl, type IdCardData } from "./id-card";
 
 /* Export geometry: rendered at 360×640 CSS px, captured at 3× = 1080×1920. */
 export const STORY_CARD = { width: 360, height: 640, scale: 3 } as const;
@@ -15,6 +13,7 @@ export const STORY_CARD = { width: 360, height: 640, scale: 3 } as const;
  */
 export function StoryCard({ data }: { data: IdCardData }) {
   const serial = cardSerial(data.login, data.periodLabel);
+  const avatarSrc = toExportableAvatarUrl(data.avatarUrl);
 
   const rows = [
     { label: "Commits", value: formatNumber(data.commits) },
@@ -49,14 +48,16 @@ export function StoryCard({ data }: { data: IdCardData }) {
 
         <div className="mt-[30px] flex flex-col items-center">
           <div className="overflow-hidden rounded-full border border-white/20 p-[3px]">
-            {data.avatarUrl ? (
-              <Image
-                src={data.avatarUrl}
-                alt=""
+            {avatarSrc ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={avatarSrc}
+                alt={`${data.login}'s avatar`}
                 width={84}
                 height={84}
                 crossOrigin="anonymous"
-                className="size-[84px] rounded-full object-cover grayscale"
+                decoding="sync"
+                className="size-[84px] rounded-full object-cover"
               />
             ) : (
               <div className="flex size-[84px] items-center justify-center rounded-full bg-white/10">

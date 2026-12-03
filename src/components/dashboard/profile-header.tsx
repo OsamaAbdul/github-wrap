@@ -3,17 +3,21 @@ import Link from "next/link";
 import {
   Building2,
   CalendarClock,
+  IdCard,
   MapPin,
   Sparkles,
   Users,
 } from "lucide-react";
 
 import { GithubMark } from "@/components/shared/github-icon";
+import { FadeIn, Pressable } from "@/components/shared/motion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatAccountAge, formatNumber } from "@/lib/format";
 import type { PeriodOption } from "@/lib/analytics/period";
 import type { WrappedData } from "@/lib/analytics/types";
 import { PeriodSelector } from "@/components/wrapped/period-selector";
+import { ShareModal } from "@/components/wrapped/share-modal";
 import { RefreshButton } from "./refresh-button";
 
 export function ProfileHeader({
@@ -28,21 +32,24 @@ export function ProfileHeader({
   const { profile, period } = data;
 
   return (
-    <section className="glass rounded-3xl p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4 sm:gap-5">
-          {profile.avatarUrl ? (
-            <Image
-              src={profile.avatarUrl}
-              alt={`${profile.login}'s avatar`}
-              width={80}
-              height={80}
-              priority
-              className="size-16 rounded-2xl border border-border-strong sm:size-20"
-            />
-          ) : (
-            <div className="size-16 rounded-2xl border border-border-strong bg-surface-3 sm:size-20" />
-          )}
+    <FadeIn y={18}>
+      <section className="glass rounded-3xl p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-5">
+            {profile.avatarUrl ? (
+              <Pressable hoverScale={1.06} tapScale={0.95}>
+                <Image
+                  src={profile.avatarUrl}
+                  alt={`${profile.login}'s avatar`}
+                  width={80}
+                  height={80}
+                  priority
+                  className="size-16 rounded-2xl border border-border-strong sm:size-20"
+                />
+              </Pressable>
+            ) : (
+              <div className="size-16 rounded-2xl border border-border-strong bg-surface-3 sm:size-20" />
+            )}
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               {profile.name ?? profile.login}
@@ -90,13 +97,24 @@ export function ProfileHeader({
           </Badge>
           <div className="flex flex-wrap items-center gap-2">
             <RefreshButton />
-            <Link
-              href="/wrapped"
-              className="shine inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-transform hover:scale-105"
-            >
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Open Wrapped
-            </Link>
+            <ShareModal
+              data={data}
+              trigger={
+                <Button type="button" variant="secondary" size="sm">
+                  <IdCard className="size-3.5" aria-hidden="true" />
+                  Download ID Card
+                </Button>
+              }
+            />
+            <Pressable hoverScale={1.04} tapScale={0.95}>
+              <Link
+                href="/wrapped"
+                className="shine inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider"
+              >
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                Open Wrapped
+              </Link>
+            </Pressable>
           </div>
         </div>
       </div>
@@ -109,5 +127,6 @@ export function ProfileHeader({
         />
       </div>
     </section>
+    </FadeIn>
   );
 }

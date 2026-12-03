@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { motion } from "framer-motion";
 import { X } from "lucide-react";
 
+import { SPRING } from "@/components/shared/motion";
 import { cn } from "@/lib/utils";
 
 export const Dialog = DialogPrimitive.Root;
@@ -25,11 +27,17 @@ export const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close
-        className="absolute right-4 top-4 rounded-lg p-1 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
-        aria-label="Close dialog"
-      >
-        <X className="size-4" />
+      <DialogPrimitive.Close asChild>
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.08, rotate: 90 }}
+          whileTap={{ scale: 0.9 }}
+          transition={SPRING}
+          className="absolute right-4 top-4 rounded-lg p-1 text-muted transition-colors hover:bg-surface-3 hover:text-foreground"
+          aria-label="Close dialog"
+        >
+          <X className="size-4" />
+        </motion.button>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPrimitive.Portal>

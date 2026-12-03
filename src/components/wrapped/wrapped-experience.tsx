@@ -20,6 +20,7 @@ import {
   Play,
 } from "lucide-react";
 
+import { MotionDisclosure, Pressable, SPRING } from "@/components/shared/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { WrappedData } from "@/lib/analytics/types";
@@ -73,12 +74,15 @@ function ProgressSegment({
   const isCurrent = index === currentIndex;
 
   return (
-    <button
+    <motion.button
       type="button"
       aria-label={`Go to slide ${index + 1} of ${total}`}
       aria-current={isCurrent ? "step" : undefined}
       onClick={() => onJump(index)}
-      className="h-1 flex-1 overflow-hidden rounded-full bg-white/20 transition-opacity hover:opacity-80"
+      whileHover={{ scaleY: 1.8 }}
+      whileTap={{ scaleY: 0.9 }}
+      transition={SPRING}
+      className="h-1 flex-1 origin-center overflow-hidden rounded-full bg-white/20 transition-opacity hover:opacity-90"
     >
       {complete ? (
         <div className="h-full w-full rounded-full bg-white/90" />
@@ -90,7 +94,7 @@ function ProgressSegment({
       ) : (
         <div className="h-full w-0 rounded-full bg-white/90" />
       )}
-    </button>
+    </motion.button>
   );
 }
 
@@ -183,13 +187,15 @@ export function WrappedExperience({
       {/* top bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PeriodSelector periods={periods} currentPeriodId={currentPeriodId} basePath="/wrapped" />
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
-        >
-          <LayoutDashboard className="size-3.5" aria-hidden="true" />
-          Full dashboard
-        </Link>
+        <Pressable hoverScale={1.04} tapScale={0.95}>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
+          >
+            <LayoutDashboard className="size-3.5" aria-hidden="true" />
+            Full dashboard
+          </Link>
+        </Pressable>
       </div>
 
       {/* story frame */}
@@ -246,25 +252,31 @@ export function WrappedExperience({
 
         {/* floating controls */}
         <div className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-5 pt-10">
-          <button
+          <motion.button
             type="button"
             onClick={prev}
             disabled={index === 0}
             aria-label="Previous slide"
+            whileHover={index === 0 || reduceMotion ? undefined : { scale: 1.08, x: -2 }}
+            whileTap={index === 0 || reduceMotion ? undefined : { scale: 0.9 }}
+            transition={SPRING}
             className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-30"
           >
             <ChevronLeft className="size-5" />
-          </button>
+          </motion.button>
 
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
               type="button"
               onClick={() => setPlaying((value) => !value)}
               aria-label={playing ? "Pause autoplay" : "Play automatically"}
+              whileHover={reduceMotion ? undefined : { scale: 1.08 }}
+              whileTap={reduceMotion ? undefined : { scale: 0.9 }}
+              transition={SPRING}
               className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15"
             >
               {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-            </button>
+            </motion.button>
 
             <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium tabular-nums text-white/80">
               {index + 1} / {count}
@@ -273,15 +285,18 @@ export function WrappedExperience({
             <ShareModal data={data} trigger={<ShareTriggerButton />} />
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={next}
             disabled={isLast}
             aria-label="Next slide"
+            whileHover={isLast || reduceMotion ? undefined : { scale: 1.08, x: 2 }}
+            whileTap={isLast || reduceMotion ? undefined : { scale: 0.9 }}
+            transition={SPRING}
             className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-30"
           >
             <ChevronRight className="size-5" />
-          </button>
+          </motion.button>
         </div>
       </motion.div>
 
@@ -310,11 +325,8 @@ export function WrappedExperience({
         </div>
       ) : null}
 
-      <details className={cn("rounded-2xl border border-border bg-surface/60 p-4 text-xs text-muted")}>
-        <summary className="cursor-pointer list-none font-medium text-foreground">
-          How is this calculated?
-        </summary>
-        <ul className="mt-3 space-y-2 leading-relaxed">
+      <MotionDisclosure title="How is this calculated?" className={cn("text-xs text-muted")}>
+        <ul className="space-y-2 leading-relaxed">
           <li>
             <strong className="text-foreground">Commits, contributions, reviews and repo counts</strong>{" "}
             come from GitHub&apos;s <code className="rounded bg-surface-3 px-1">contributionsCollection</code>{" "}
@@ -334,7 +346,7 @@ export function WrappedExperience({
             every rule that fired is listed on the personality slide.
           </li>
         </ul>
-      </details>
+      </MotionDisclosure>
     </div>
   );
 }

@@ -1,4 +1,10 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+
+import { EASE, Reveal, SPRING, StaggerChild, StaggerGroup } from "@/components/shared/motion";
 
 const FAQS = [
   {
@@ -34,32 +40,69 @@ const FAQS = [
 ];
 
 export function Faq() {
+  const [openIndex, setOpenIndex] = React.useState<number | null>(0);
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="faq" className="mx-auto max-w-3xl px-4 py-24 sm:px-6">
-      <div className="text-center">
+      <Reveal className="text-center">
         <p className="text-xs font-black uppercase tracking-[0.22em] text-white/70">FAQ</p>
         <h2 className="mt-4 text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
           Questions, answered <span className="text-gradient">honestly.</span>
         </h2>
-      </div>
+      </Reveal>
 
-      <div className="mt-12 space-y-3">
-        {FAQS.map((faq) => (
-          <details
-            key={faq.question}
-            className="glass rounded-2xl p-5 transition-colors hover:border-white/25"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold sm:text-base">
-              {faq.question}
-              <ChevronDown
-                className="size-4 shrink-0 text-white/70 transition-transform duration-200 group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <p className="mt-3 text-sm leading-relaxed text-[#a1a1a1]">{faq.answer}</p>
-          </details>
-        ))}
-      </div>
+      <StaggerGroup className="mt-12 space-y-3" staggerDelay={0.055}>
+        {FAQS.map((faq, index) => {
+          const isOpen = openIndex === index;
+          const panelId = `faq-panel-${index}`;
+          return (
+            <StaggerChild key={faq.question} y={16}>
+              <div
+                className={`glass rounded-2xl transition-colors duration-200 ${
+                  isOpen ? "border-white/25" : "hover:border-white/20"
+                }`}
+              >
+                <motion.button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                  whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+                  transition={SPRING}
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left text-sm font-bold sm:text-base"
+                >
+                  <span>{faq.question}</span>
+                  <motion.span
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={SPRING}
+                    className="inline-flex shrink-0 text-white/70"
+                  >
+                    <ChevronDown className="size-4" aria-hidden="true" />
+                  </motion.span>
+                </motion.button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      id={panelId}
+                      initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                      exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: EASE }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-[#a1a1a1]">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            </StaggerChild>
+          );
+        })}
+      </StaggerGroup>
     </section>
   );
 }

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { AnimatedCounter } from "@/components/shared/animated-counter";
+import { LiftCard, StaggerChild, StaggerGroup } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import type { MetricSource, WrappedData } from "@/lib/analytics/types";
 
@@ -31,27 +32,36 @@ function StatCard({
   suffix?: string;
 }) {
   return (
-    <article className="glass rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className={`inline-flex rounded-xl border border-border-strong bg-surface-2 p-2 ${accent}`}>
-            <Icon className="size-4" aria-hidden="true" />
-          </span>
-          <h3 className="text-xs font-medium uppercase tracking-wider text-muted">{label}</h3>
-        </div>
-        <SourceBadge source={source} method={method} />
-      </div>
-      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">
-        {value === null ? (
-          <span className="text-muted-2" title="Unavailable at fetch time">
-            —
-          </span>
-        ) : (
-          <AnimatedCounter value={value} format="number" />
-        )}
-        {suffix ? <span className="ml-1.5 text-sm font-normal text-muted">{suffix}</span> : null}
-      </p>
-    </article>
+    <StaggerChild y={18} className="h-full">
+      <LiftCard
+        hoverY={-4}
+        className="glass h-full rounded-2xl transition-colors duration-200 hover:border-white/25"
+      >
+        <article className="p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`inline-flex rounded-xl border border-border-strong bg-surface-2 p-2 transition-transform duration-300 group-hover:scale-110 ${accent}`}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <h3 className="text-xs font-medium uppercase tracking-wider text-muted">{label}</h3>
+            </div>
+            <SourceBadge source={source} method={method} />
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">
+            {value === null ? (
+              <span className="text-muted-2" title="Unavailable at fetch time">
+                —
+              </span>
+            ) : (
+              <AnimatedCounter value={value} format="number" />
+            )}
+            {suffix ? <span className="ml-1.5 text-sm font-normal text-muted">{suffix}</span> : null}
+          </p>
+        </article>
+      </LiftCard>
+    </StaggerChild>
   );
 }
 
@@ -60,7 +70,10 @@ export function StatsGrid({ data }: { data: WrappedData }) {
 
   return (
     <section aria-label="Contribution statistics">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <StaggerGroup
+        staggerDelay={0.04}
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
         <StatCard
           label="Total contributions"
           value={activity.totalContributions}
@@ -157,7 +170,7 @@ export function StatsGrid({ data }: { data: WrappedData }) {
           source="direct"
           method="GitHub GraphQL restrictedContributionsCount — contributions GitHub counted in private repositories."
         />
-      </div>
+      </StaggerGroup>
     </section>
   );
 }

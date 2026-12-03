@@ -1,5 +1,7 @@
 import { Cookie, Eye, Lock, ServerOff, ShieldCheck } from "lucide-react";
 
+import { LiftCard, Reveal, StaggerChild, StaggerGroup } from "@/components/shared/motion";
+
 const POINTS = [
   {
     icon: Lock,
@@ -30,7 +32,7 @@ const POINTS = [
 export function Privacy() {
   return (
     <section id="privacy" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-      <div className="mb-12 text-center">
+      <Reveal className="mb-12 text-center">
         <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-white">
           <ShieldCheck className="size-3.5" aria-hidden="true" />
           Privacy by design
@@ -42,22 +44,26 @@ export function Privacy() {
           GitHub Wrapped reads your activity, computes your story and gets out of the way. You
           can revoke access at any time from your GitHub settings.
         </p>
-      </div>
+      </Reveal>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <StaggerGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" staggerDelay={0.075}>
         {POINTS.map((point) => (
-          <div
-            key={point.title}
-            className="glass rounded-3xl p-6 transition-all hover:border-white/25"
-          >
-            <div className="inline-block rounded-2xl border border-white/10 bg-black/40 p-3">
-              <point.icon className="size-5 text-white" aria-hidden="true" />
-            </div>
-            <h3 className="mt-4 text-base font-extrabold text-white">{point.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#a1a1a1]">{point.description}</p>
-          </div>
+          <StaggerChild key={point.title} className="h-full">
+            <LiftCard
+              hoverY={-5}
+              className="glass h-full rounded-3xl transition-colors duration-300 hover:border-white/25"
+            >
+              <div className="p-6">
+                <div className="inline-block rounded-2xl border border-white/10 bg-black/40 p-3 transition-transform duration-300 group-hover:scale-110 group-hover:border-white/25">
+                  <point.icon className="size-5 text-white" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-base font-extrabold text-white">{point.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#a1a1a1]">{point.description}</p>
+              </div>
+            </LiftCard>
+          </StaggerChild>
         ))}
-      </div>
+      </StaggerGroup>
     </section>
   );
 }

@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { LiftCard, Reveal } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import type { WrappedData } from "@/lib/analytics/types";
 
@@ -43,9 +44,10 @@ export function ActivityTrends({ data }: { data: WrappedData }) {
         />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <article className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-medium text-muted">Contributions per month</h3>
+      <Reveal className="mt-4 grid gap-4 lg:grid-cols-2">
+        <LiftCard hoverY={-3} pressScale={1} className="glass rounded-2xl transition-colors duration-200 hover:border-white/25">
+          <article className="p-5">
+            <h3 className="text-sm font-medium text-muted">Contributions per month</h3>
           <div className="mt-4 h-[260px] w-full">
             {monthly.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -93,10 +95,12 @@ export function ActivityTrends({ data }: { data: WrappedData }) {
               </p>
             )}
           </div>
-        </article>
+          </article>
+        </LiftCard>
 
-        <article className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-medium text-muted">Contributions per weekday</h3>
+        <LiftCard hoverY={-3} pressScale={1} className="glass rounded-2xl transition-colors duration-200 hover:border-white/25">
+          <article className="p-5">
+            <h3 className="text-sm font-medium text-muted">Contributions per weekday</h3>
           <div className="mt-4 h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weekday} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -130,8 +134,9 @@ export function ActivityTrends({ data }: { data: WrappedData }) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </article>
-      </div>
+          </article>
+        </LiftCard>
+      </Reveal>
     </section>
   );
 }

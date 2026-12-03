@@ -1,5 +1,6 @@
 import { GitCommitHorizontal, GitPullRequest, MessageSquare, Star } from "lucide-react";
 
+import { AnimatedBar, Reveal } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import { formatNumber } from "@/lib/format";
 import { monoFromHex } from "@/lib/utils";
@@ -18,11 +19,14 @@ export function TopRepos({ data }: { data: WrappedData }) {
         />
       </div>
 
-      <div className="glass mt-4 rounded-2xl">
+      <Reveal className="glass mt-4 overflow-hidden rounded-2xl">
         {repos.length > 0 ? (
           <ul className="divide-y divide-border">
             {repos.map((repo, index) => (
-              <li key={repo.nameWithOwner} className="p-5">
+              <li
+                key={repo.nameWithOwner}
+                className="group p-5 transition-colors duration-200 hover:bg-white/[0.03]"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface-2 text-xs font-semibold tabular-nums text-muted">
@@ -74,12 +78,11 @@ export function TopRepos({ data }: { data: WrappedData }) {
                 </div>
 
                 <div className="mt-3 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[linear-gradient(90deg,#ffffff,#9a9a9a)]"
-                      style={{ width: `${Math.max(3, repo.shareOfActivity * 100)}%` }}
-                    />
-                  </div>
+                  <AnimatedBar
+                    percent={Math.max(3, repo.shareOfActivity * 100)}
+                    trackClassName="h-1.5 flex-1"
+                    delay={index * 0.05}
+                  />
                   <span className="shrink-0 text-xs tabular-nums text-muted-2">
                     {Math.round(repo.shareOfActivity * 100)}% of your activity
                   </span>
@@ -92,7 +95,7 @@ export function TopRepos({ data }: { data: WrappedData }) {
             No repository activity inside this period yet.
           </p>
         )}
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
+import { AnimatedBar, Reveal } from "@/components/shared/motion";
 import { SourceBadge } from "@/components/shared/source-badge";
 import { formatPercent, monoFromHex, monoShade } from "@/lib/utils";
 import type { WrappedData } from "@/lib/analytics/types";
@@ -18,7 +19,7 @@ export function LanguageChart({ data }: { data: WrappedData }) {
         <SourceBadge source="derived" method={data.languages.method} />
       </div>
 
-      <div className="glass mt-4 rounded-2xl p-5">
+      <Reveal className="glass mt-4 rounded-2xl p-5 transition-colors duration-200 hover:border-white/20">
         {languages.length > 0 ? (
           <div className="grid items-center gap-6 sm:grid-cols-[240px_1fr]">
             <div className="relative mx-auto h-[220px] w-[220px]">
@@ -66,7 +67,10 @@ export function LanguageChart({ data }: { data: WrappedData }) {
 
             <ul className="space-y-3">
               {languages.map((language, index) => (
-                <li key={language.name}>
+                <li
+                  key={language.name}
+                  className="rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.04]"
+                >
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="inline-flex min-w-0 items-center gap-2">
                       <span
@@ -79,12 +83,11 @@ export function LanguageChart({ data }: { data: WrappedData }) {
                       {formatPercent(language.percent)}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[linear-gradient(180deg,#ffffff,#a8a8a8)]"
-                      style={{
-                        width: `${Math.max(2, language.percent * 100)}%`,
-                      }}
+                  <div className="mt-1.5">
+                    <AnimatedBar
+                      percent={Math.max(2, language.percent * 100)}
+                      delay={index * 0.06}
+                      className="bg-[linear-gradient(180deg,#ffffff,#a8a8a8)]"
                     />
                   </div>
                 </li>
@@ -96,7 +99,7 @@ export function LanguageChart({ data }: { data: WrappedData }) {
             No language mix for this period — commit to a repository and come back.
           </p>
         )}
-      </div>
+      </Reveal>
     </section>
   );
 }

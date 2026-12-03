@@ -7,6 +7,7 @@ import { Privacy } from "@/components/landing/privacy";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/cta";
 import { Footer } from "@/components/landing/footer";
+import { ScrollProgressBar } from "@/components/shared/motion";
 import { SetupChecklist } from "@/components/shared/setup-checklist";
 import { getSetupChecks, isFullyConfigured } from "@/lib/env";
 
@@ -15,6 +16,7 @@ export default async function LandingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#050505] text-white">
+      <ScrollProgressBar />
       <Navbar enabled={enabled} />
       <main className="flex-1">
         {!enabled ? <SetupChecklist checks={getSetupChecks()} /> : null}

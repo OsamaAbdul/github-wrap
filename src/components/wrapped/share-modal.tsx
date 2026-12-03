@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Download, Link2, Share2 } from "lucide-react";
 
+import { EASE, SOFT_SPRING } from "@/components/shared/motion";
 import { LinkedInMark, XMark } from "@/components/shared/social-icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { renderCardNodeToBlob, saveBlob } from "@/lib/export-card";
 import { encodeSharePayload, shareText, toSharePayload } from "@/lib/share";
 import type { WrappedData } from "@/lib/analytics/types";
 import { GitHubIdCard, ID_CARD, toIdCardData, type IdCardData } from "./id-card";
@@ -35,8 +38,8 @@ interface CardConfig {
 const CARDS: Record<CardKind, CardConfig> = {
   id: {
     label: "ID Card",
-    description: "Collectible identity card · 1080×1350 (4:5)",
-    previewScale: 0.58,
+    description: "Collectible hanging ID card with lanyard · 1080×1350 (4:5)",
+    previewScale: 0.62,
     capture: { width: ID_CARD.width, height: ID_CARD.height, pixelRatio: ID_CARD.scale },
     filename: (login, period) => `github-wrapped-id-card-${login}-${period}.png`,
   },
@@ -70,31 +73,47 @@ function PreviewSurface({
   captureRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const config = CARDS[kind];
+  const reduceMotion = useReducedMotion();
 
   return (
     <div
       className="flex items-center justify-center overflow-hidden"
-      style={{ height: 430 }}
+      style={{ height: 450 }}
     >
-      <div
-        key={kind}
-        className="card-fade origin-center"
-        style={{ transform: `scale(${config.previewScale})` }}
-      >
-        <div
-          ref={captureRef}
-          className="overflow-hidden rounded-[inherit]"
-          style={{ width: config.capture.width, height: config.capture.height }}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={kind}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: 10 }}
+          animate={{ opacity: 1, scale: config.previewScale, y: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: -10 }}
+          transition={{ duration: 0.24, ease: EASE }}
+          className="origin-center"
         >
-          {kind === "id" ? <GitHubIdCard data={cardData} /> : null}
-          {kind === "story" ? <StoryCard data={cardData} /> : null}
-          {kind === "summary" ? (
-            <div style={{ width: config.capture.width }}>
-              <SummaryCard data={data} />
+          <motion.div
+            whileHover={
+              kind === "id" && !reduceMotion
+                ? { rotate: [0, -1.6, 1.2, -0.6, 0], transition: { duration: 1.1, ease: EASE } }
+                : undefined
+            }
+            transition={SOFT_SPRING}
+            style={{ transformOrigin: "50% 0%" }}
+          >
+            <div
+              ref={captureRef}
+              className="overflow-hidden rounded-[22px]"
+              style={{ width: config.capture.width, height: config.capture.height }}
+            >
+              {kind === "id" ? <GitHubIdCard data={cardData} /> : null}
+              {kind === "story" ? <StoryCard data={cardData} /> : null}
+              {kind === "summary" ? (
+                <div style={{ width: config.capture.width }}>
+                  <SummaryCard data={data} />
+                </div>
+              ) : null}
             </div>
-          ) : null}
-        </div>
-      </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -141,42 +160,15 @@ export function ShareModal({
     return config.filename(payload.u, periodSlug);
   }, [config, payload.p, payload.u]);
 
-  /** Save a Blob via an object URL — works in Safari, unlike data: URLs. */
-  function saveBlob(blob: Blob, name: string) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.download = name;
-    link.href = url;
-    link.rel = "noopener";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
-
-  /** Render the active card to a PNG Blob, with graceful degradation. */
+  /** Render the active card to a PNG Blob, waiting for the avatar image first. */
   async function renderCardBlob(): Promise<Blob> {
     const node = captureRef.current;
     if (!node) throw new Error("Card preview is not mounted");
 
-    const { toBlob } = await import("html-to-image");
-    const options = {
+    return renderCardNodeToBlob(node, {
       ...config.capture,
       backgroundColor: CAPTURE_BACKGROUND,
-      cacheBust: true,
-    };
-
-    try {
-      const blob = await toBlob(node, options);
-      if (blob && blob.size > 0) return blob;
-      throw new Error("Export produced an empty image");
-    } catch (primaryError) {
-      // Web-font embedding is the most fragile step — retry without it.
-      console.warn("[github-wrapped] export retry without embedded fonts", primaryError);
-      const blob = await toBlob(node, { ...options, skipFonts: true });
-      if (blob && blob.size > 0) return blob;
-      throw primaryError;
-    }
+    });
   }
 
   async function handleDownload() {
@@ -259,7 +251,7 @@ export function ShareModal({
         <div className="grid grid-cols-2 gap-2.5">
           <Button type="button" onClick={handleDownload} loading={exporting}>
             {!exporting ? <Download className="size-4" aria-hidden="true" /> : null}
-            Download image
+            {kind === "id" ? "Download ID Card" : "Download image"}
           </Button>
 
           {canNativeShare ? (
