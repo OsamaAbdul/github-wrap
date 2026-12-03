@@ -29,9 +29,28 @@ async function readPayload(params: Params): Promise<SharePayload | null> {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const payload = await readPayload(params);
   if (!payload) notFound();
+  const title = `${payload.n ?? payload.u}'s GitHub Wrapped ${payload.p}`;
+  const description = `${payload.x.toLocaleString("en-US")} contributions, ${payload.c.toLocaleString("en-US")} commits and a ${payload.s}-day streak — see the story behind the numbers.`;
   return {
-    title: `${payload.n ?? payload.u}'s GitHub Wrapped ${payload.p}`,
-    description: `${payload.x.toLocaleString("en-US")} contributions, ${payload.c.toLocaleString("en-US")} commits and a ${payload.s}-day streak — see the story behind the numbers.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: [
+        {
+          url: "/wrap.png",
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/wrap.png"],
+    },
   };
 }
 

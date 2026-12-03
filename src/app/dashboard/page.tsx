@@ -58,14 +58,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-6">
+    <main className="mx-auto w-full max-w-6xl px-3.5 pb-16 pt-5 sm:px-6 sm:pb-20 sm:pt-8">
       <ScrollProgressBar />
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-6 sm:gap-10">
         <ProfileHeader data={data} periods={periods} currentPeriodId={period.id} />
         <StatsGrid data={data} />
 
         <Reveal>
-          <section className="glass rounded-3xl p-6 sm:p-8 transition-colors duration-300 hover:border-white/20">
+          <section className="glass rounded-3xl p-4 transition-colors duration-300 hover:border-white/20 sm:p-8">
             <ContributionHeatmap days={data.calendar.days} />
           </section>
         </Reveal>

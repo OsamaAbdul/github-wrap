@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { GithubMark } from "@/components/shared/github-icon";
 import { LogoMark } from "@/components/shared/logo";
 import { Pressable, Reveal } from "@/components/shared/motion";
 
@@ -50,9 +49,9 @@ export function Footer() {
       </div>
 
       <Reveal className="mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center sm:px-6 lg:px-8">
-        <Pressable hoverScale={1.1} tapScale={0.92} hoverY={-3}>
-          <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-black text-white shadow-xl">
-            <GithubMark className="size-10" />
+        <Pressable hoverScale={1.08} tapScale={0.94} hoverY={-3}>
+          <div className="mb-6 rounded-[24px] shadow-2xl">
+            <LogoMark size={80} className="rounded-[24px]" />
           </div>
         </Pressable>
         <span className="select-none text-6xl font-black lowercase tracking-tighter sm:text-8xl">

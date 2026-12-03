@@ -20,6 +20,7 @@ import {
   Play,
 } from "lucide-react";
 
+import { Logo } from "@/components/shared/logo";
 import { MotionDisclosure, Pressable, SPRING } from "@/components/shared/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ const SLIDE_DURATION_MS = 7000;
 
 const slideVariants: Variants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 56 : -56,
+    x: direction > 0 ? 48 : -48,
     opacity: 0,
     scale: 0.985,
   }),
@@ -43,7 +44,7 @@ const slideVariants: Variants = {
     scale: 1,
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -40 : 40,
+    x: direction > 0 ? -36 : 36,
     opacity: 0,
     scale: 0.985,
   }),
@@ -82,13 +83,13 @@ function ProgressSegment({
       whileHover={{ scaleY: 1.8 }}
       whileTap={{ scaleY: 0.9 }}
       transition={SPRING}
-      className="h-1 flex-1 origin-center overflow-hidden rounded-full bg-white/20 transition-opacity hover:opacity-90"
+      className="h-1 flex-1 origin-center overflow-hidden rounded-full bg-white/15 transition-opacity hover:opacity-90"
     >
       {complete ? (
         <div className="h-full w-full rounded-full bg-white/90" />
       ) : isCurrent ? (
         <motion.div
-          className="h-full rounded-full bg-white/90"
+          className="h-full rounded-full bg-white/95"
           style={{ width: animatedWidth }}
         />
       ) : (
@@ -145,7 +146,6 @@ export function WrappedExperience({
           setDirection(1);
           setIndex(index + 1);
         }
-        // Effect re-runs on the index change; stops here on the last slide.
         return;
       }
       progress.set(value);
@@ -183,57 +183,92 @@ export function WrappedExperience({
   const isLast = index === count - 1;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pb-10 pt-6 sm:px-6">
-      {/* top bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodSelector periods={periods} currentPeriodId={currentPeriodId} basePath="/wrapped" />
-        <Pressable hoverScale={1.04} tapScale={0.95}>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5 px-3.5 pb-8 pt-4 sm:gap-4 sm:px-6 sm:pt-6">
+      {/* brand + dashboard header */}
+      <div className="flex items-center justify-between gap-2">
+        <Pressable hoverScale={1.03} tapScale={0.96}>
+          <Logo size={26} />
+        </Pressable>
+        <Pressable hoverScale={1.04} tapScale={0.95} className="shrink-0">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-surface/90 px-3.5 text-xs font-semibold text-muted transition-colors hover:border-white/25 hover:text-foreground"
+            aria-label="Open full dashboard"
           >
             <LayoutDashboard className="size-3.5" aria-hidden="true" />
-            Full dashboard
+            <span>Dashboard</span>
           </Link>
         </Pressable>
       </div>
 
-      {/* story frame */}
+      {/* period switcher */}
+      <PeriodSelector
+        periods={periods}
+        currentPeriodId={currentPeriodId}
+        basePath="/wrapped"
+        className="w-full justify-start sm:w-fit"
+      />
+
+      {/* 3-zone story frame: header (progress) / scrollable body / clean bottom controls */}
       <motion.div
         drag={reduceMotion ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.12}
         onDragEnd={(_, info) => {
-          if (info.offset.x < -60) next();
-          else if (info.offset.x > 60) prev();
+          if (info.offset.x < -55) next();
+          else if (info.offset.x > 55) prev();
         }}
-        className="relative h-[min(72dvh,760px)] min-h-[520px] w-full select-none overflow-hidden rounded-3xl border border-white/15 bg-[linear-gradient(165deg,#111111_0%,#181818_45%,#0a0a0a_100%)] shadow-card"
+        className="relative flex h-[min(78dvh,720px)] min-h-[500px] w-full select-none flex-col overflow-hidden rounded-[28px] border border-white/15 bg-[linear-gradient(165deg,#111111_0%,#161616_45%,#090909_100%)] shadow-card"
         role="group"
         aria-roledescription="story"
         aria-label={`GitHub Wrapped story, slide ${index + 1} of ${count}`}
       >
-        {/* decorative glow */}
+        {/* subtle top ambient glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(75%_55%_at_25%_0%,rgba(255,255,255,0.14),transparent_60%),radial-gradient(65%_55%_at_85%_100%,rgba(255,255,255,0.08),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(75%_45%_at_50%_0%,rgba(255,255,255,0.12),transparent_65%)]"
         />
 
-        {/* progress segments */}
-        <div className="absolute inset-x-5 top-5 z-30 flex gap-1.5">
-          {slides.map((slide, slideIndex) => (
-            <ProgressSegment
-              key={slide.id}
-              index={slideIndex}
-              currentIndex={index}
-              progress={progress}
-              total={count}
-              onJump={(target) => goTo(target)}
-            />
-          ))}
+        {/* Zone 1: Progress segments + quiet slide indicator & play/pause */}
+        <div
+          onPointerDown={(event) => event.stopPropagation()}
+          className="relative z-20 shrink-0 px-4 pb-2 pt-4 sm:px-5 sm:pt-5"
+        >
+          <div className="flex gap-1.5">
+            {slides.map((slide, slideIndex) => (
+              <ProgressSegment
+                key={slide.id}
+                index={slideIndex}
+                currentIndex={index}
+                progress={progress}
+                total={count}
+                onJump={(target) => goTo(target)}
+              />
+            ))}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between text-[11px] text-white/45">
+            <span className="truncate font-medium tracking-wide">{slides[index].label}</span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="tabular-nums">
+                {index + 1}/{count}
+              </span>
+              <motion.button
+                type="button"
+                onClick={() => setPlaying((value) => !value)}
+                aria-label={playing ? "Pause autoplay" : "Play automatically"}
+                whileTap={reduceMotion ? undefined : { scale: 0.88 }}
+                transition={SPRING}
+                className="inline-flex size-6 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                {playing ? <Pause className="size-3" /> : <Play className="size-3" />}
+              </motion.button>
+            </div>
+          </div>
         </div>
 
-        {/* slide */}
-        <div className="relative h-full">
+        {/* Zone 2: Unobstructed scrollable slide body */}
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto thin-scroll">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={slides[index].id}
@@ -242,80 +277,60 @@ export function WrappedExperience({
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: reduceMotion ? 0.15 : 0.36, ease: [0.22, 0.61, 0.36, 1] }}
-              className="h-full overflow-y-auto thin-scroll"
+              transition={{ duration: reduceMotion ? 0.15 : 0.34, ease: [0.22, 0.61, 0.36, 1] }}
+              className="min-h-full"
             >
               {slides[index].content}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* floating controls */}
-        <div className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-5 pt-10">
+        {/* Zone 3: Minimal 3-button bottom bar — zero overlap, zero crowding */}
+        <div
+          onPointerDown={(event) => event.stopPropagation()}
+          className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.07] bg-black/50 px-4 py-3.5 backdrop-blur-md sm:px-5 sm:py-4"
+        >
           <motion.button
             type="button"
             onClick={prev}
             disabled={index === 0}
             aria-label="Previous slide"
-            whileHover={index === 0 || reduceMotion ? undefined : { scale: 1.08, x: -2 }}
+            whileHover={index === 0 || reduceMotion ? undefined : { scale: 1.06, x: -2 }}
             whileTap={index === 0 || reduceMotion ? undefined : { scale: 0.9 }}
             transition={SPRING}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-30"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-25"
           >
             <ChevronLeft className="size-5" />
           </motion.button>
 
-          <div className="flex items-center gap-2">
-            <motion.button
-              type="button"
-              onClick={() => setPlaying((value) => !value)}
-              aria-label={playing ? "Pause autoplay" : "Play automatically"}
-              whileHover={reduceMotion ? undefined : { scale: 1.08 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-              transition={SPRING}
-              className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15"
-            >
-              {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-            </motion.button>
-
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium tabular-nums text-white/80">
-              {index + 1} / {count}
-            </span>
-
-            <ShareModal data={data} trigger={<ShareTriggerButton />} />
-          </div>
+          <ShareModal data={data} trigger={<ShareTriggerButton />} />
 
           <motion.button
             type="button"
             onClick={next}
             disabled={isLast}
             aria-label="Next slide"
-            whileHover={isLast || reduceMotion ? undefined : { scale: 1.08, x: 2 }}
+            whileHover={isLast || reduceMotion ? undefined : { scale: 1.06, x: 2 }}
             whileTap={isLast || reduceMotion ? undefined : { scale: 0.9 }}
             transition={SPRING}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-30"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 transition-colors hover:bg-white/15 disabled:opacity-25"
           >
             <ChevronRight className="size-5" />
           </motion.button>
         </div>
       </motion.div>
 
-      {/* slide labels + notices */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-2">
-          <span className="font-medium text-muted">{slides[index].label}</span>
-          {" · "}
-          swipe, use arrow keys or the buttons to navigate
-        </p>
-        {!isLast ? (
+      {/* quiet utility footer */}
+      {!isLast ? (
+        <div className="flex justify-end">
           <Button type="button" variant="ghost" size="sm" onClick={() => goTo(count - 1, 1)}>
-            Skip to summary
+            Skip to summary →
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {data.notices.length > 0 ? (
-        <div className="glass flex items-start gap-2.5 rounded-2xl p-4">
+        <div className="glass flex items-start gap-2.5 rounded-2xl p-3.5">
           <Info className="mt-0.5 size-4 shrink-0 text-accent-2" aria-hidden="true" />
           <div className="text-xs leading-relaxed text-muted">
             {data.notices.map((notice) => (

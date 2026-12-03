@@ -76,44 +76,43 @@ function PreviewSurface({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div
-      className="flex items-center justify-center overflow-hidden"
-      style={{ height: 450 }}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={kind}
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: 10 }}
-          animate={{ opacity: 1, scale: config.previewScale, y: 0 }}
-          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: -10 }}
-          transition={{ duration: 0.24, ease: EASE }}
-          className="origin-center"
-        >
+    <div className="flex h-[325px] items-center justify-center overflow-hidden sm:h-[450px]">
+      <div className="scale-[0.76] sm:scale-100">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            whileHover={
-              kind === "id" && !reduceMotion
-                ? { rotate: [0, -1.6, 1.2, -0.6, 0], transition: { duration: 1.1, ease: EASE } }
-                : undefined
-            }
-            transition={SOFT_SPRING}
-            style={{ transformOrigin: "50% 0%" }}
+            key={kind}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: 10 }}
+            animate={{ opacity: 1, scale: config.previewScale, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: config.previewScale * 0.94, y: -10 }}
+            transition={{ duration: 0.24, ease: EASE }}
+            className="origin-center"
           >
-            <div
-              ref={captureRef}
-              className="overflow-hidden rounded-[22px]"
-              style={{ width: config.capture.width, height: config.capture.height }}
+            <motion.div
+              whileHover={
+                kind === "id" && !reduceMotion
+                  ? { rotate: [0, -1.6, 1.2, -0.6, 0], transition: { duration: 1.1, ease: EASE } }
+                  : undefined
+              }
+              transition={SOFT_SPRING}
+              style={{ transformOrigin: "50% 0%" }}
             >
-              {kind === "id" ? <GitHubIdCard data={cardData} /> : null}
-              {kind === "story" ? <StoryCard data={cardData} /> : null}
-              {kind === "summary" ? (
-                <div style={{ width: config.capture.width }}>
-                  <SummaryCard data={data} />
-                </div>
-              ) : null}
-            </div>
+              <div
+                ref={captureRef}
+                className="overflow-hidden rounded-[22px]"
+                style={{ width: config.capture.width, height: config.capture.height }}
+              >
+                {kind === "id" ? <GitHubIdCard data={cardData} /> : null}
+                {kind === "story" ? <StoryCard data={cardData} /> : null}
+                {kind === "summary" ? (
+                  <div style={{ width: config.capture.width }}>
+                    <SummaryCard data={data} />
+                  </div>
+                ) : null}
+              </div>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      </AnimatePresence>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -249,13 +248,24 @@ export function ShareModal({
         <p className="-mt-1 text-center text-xs text-white/50">{config.description}</p>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <Button type="button" onClick={handleDownload} loading={exporting}>
+          <Button
+            type="button"
+            onClick={handleDownload}
+            loading={exporting}
+            className="col-span-2 sm:col-span-1"
+          >
             {!exporting ? <Download className="size-4" aria-hidden="true" /> : null}
             {kind === "id" ? "Download ID Card" : "Download image"}
           </Button>
 
           {canNativeShare ? (
-            <Button type="button" variant="secondary" onClick={handleShareImage} loading={exporting}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleShareImage}
+              loading={exporting}
+              className="col-span-2 sm:col-span-1"
+            >
               {!exporting ? <Share2 className="size-4" aria-hidden="true" /> : null}
               Share image
             </Button>
@@ -265,7 +275,7 @@ export function ShareModal({
             type="button"
             variant="secondary"
             onClick={handleCopy}
-            className={canNativeShare ? "col-span-2" : ""}
+            className={canNativeShare ? "col-span-2" : "col-span-2 sm:col-span-1"}
           >
             {copied ? (
               <Check className="size-4" aria-hidden="true" />
@@ -318,9 +328,9 @@ export function ShareModal({
 
 export function ShareTriggerButton() {
   return (
-    <Button type="button" variant="secondary">
-      <Share2 className="size-4" aria-hidden="true" />
-      Share & export
+    <Button type="button" variant="primary" size="sm" className="h-10 px-5 text-xs sm:text-sm">
+      <Share2 className="size-3.5 sm:size-4" aria-hidden="true" />
+      <span>Share &amp; export</span>
     </Button>
   );
 }

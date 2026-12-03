@@ -1,29 +1,25 @@
+import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
+/**
+ * GitHub Wrapped brand mark — renders the custom `/wrap.png` logo asset.
+ * Uses a same-origin `<img>` so it works identically in Server Components,
+ * Client Components, and `html-to-image` PNG exports (ID card, story, summary).
+ */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <svg
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src="/wrap.png"
+      alt=""
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      decoding="sync"
       aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <linearGradient id="gw-logo-chrome" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2b2b2b" />
-          <stop offset="100%" stopColor="#0a0a0a" />
-        </linearGradient>
-        <linearGradient id="gw-logo-bars" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#9e9e9e" />
-        </linearGradient>
-      </defs>
-      <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="url(#gw-logo-chrome)" stroke="rgba(255,255,255,0.28)" />
-      <rect x="7" y="18" width="4" height="6" rx="1.5" fill="url(#gw-logo-bars)" />
-      <rect x="14" y="13" width="4" height="11" rx="1.5" fill="url(#gw-logo-bars)" />
-      <rect x="21" y="9" width="4" height="15" rx="1.5" fill="url(#gw-logo-bars)" />
-    </svg>
+      className={cn("shrink-0 rounded-[26%] object-contain", className)}
+      style={{ width: size, height: size }}
+    />
   );
 }
 
@@ -40,6 +36,8 @@ export function Logo({
   href?: string;
   children?: React.ReactNode;
 }) {
+  const isInverted = Boolean(wordmarkClassName?.includes("text-black"));
+
   return (
     <a
       href={href}
@@ -55,7 +53,8 @@ export function Logo({
       >
         {children ?? (
           <>
-            github <span className="text-gradient">wrapped</span>
+            github{" "}
+            <span className={isInverted ? "opacity-65" : "text-gradient"}>wrapped</span>
           </>
         )}
       </span>

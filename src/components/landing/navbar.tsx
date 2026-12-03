@@ -70,8 +70,8 @@ export function Navbar({ enabled }: { enabled: boolean }) {
     <NavScrollShell>
       <Pressable hoverScale={1.04} tapScale={0.96}>
         <Logo
-          size={26}
-          className="shine rounded-full px-4 py-2"
+          size={24}
+          className="shine rounded-full px-3 py-1.5 sm:px-4 sm:py-2"
           wordmarkClassName="text-black"
         />
       </Pressable>

@@ -59,32 +59,44 @@ function SlideFrame({
 }) {
   return (
     <FadeInGroup
-      staggerDelay={0.07}
+      staggerDelay={0.06}
       className={cn(
-        "flex h-full flex-col justify-center px-6 py-10 sm:px-10",
+        "flex min-h-full flex-col justify-center px-5 py-4 sm:px-8 sm:py-6",
         align === "center" ? "items-center text-center" : "items-start text-left",
       )}
     >
       {eyebrow ? (
-        <FadeInChild y={12}>
-          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-accent-2">{eyebrow}</p>
+        <FadeInChild y={10}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50 sm:text-[11px]">
+            {eyebrow}
+          </p>
         </FadeInChild>
       ) : null}
-      <FadeInChild y={16}>
-        <h2 className="mt-3 max-w-[22ch] text-[clamp(1.65rem,5.4vw,2.6rem)] font-semibold leading-[1.12] tracking-tight">
+      <FadeInChild y={14} className="w-full">
+        <h2
+          className={cn(
+            "mt-2 max-w-[22ch] break-words text-[clamp(1.45rem,5.8vw,2.25rem)] font-bold leading-[1.12] tracking-tight",
+            align === "center" && "mx-auto",
+          )}
+        >
           {title}
         </h2>
       </FadeInChild>
       {subtitle ? (
-        <FadeInChild y={14}>
-          <p className={cn("mt-3 max-w-[38ch] text-sm leading-relaxed text-muted sm:text-base", align === "center" && "mx-auto")}>
+        <FadeInChild y={12}>
+          <p
+            className={cn(
+              "mt-2.5 max-w-[36ch] text-xs leading-relaxed text-muted sm:text-sm",
+              align === "center" && "mx-auto",
+            )}
+          >
             {subtitle}
           </p>
         </FadeInChild>
       ) : null}
-      {children ? <FadeInChild y={18} className="mt-7 w-full">{children}</FadeInChild> : null}
+      {children ? <FadeInChild y={16} className="mt-5 w-full sm:mt-6">{children}</FadeInChild> : null}
       {source ? (
-        <FadeInChild y={12} className="mt-7">
+        <FadeInChild y={10} className="mt-5 sm:mt-6">
           <SourceBadge source={source} method={method} />
         </FadeInChild>
       ) : null}
@@ -112,15 +124,17 @@ function MiniStat({
       whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       transition={SPRING}
-      className="glass rounded-2xl p-4 text-left transition-colors hover:border-white/25"
+      className="glass rounded-2xl p-3 text-left transition-colors hover:border-white/25 sm:p-4"
     >
-      <div className="flex items-center gap-2 text-muted">
-        <span className={cn("inline-flex", accent)}>{icon}</span>
-        <p className="text-[11px] font-medium uppercase tracking-wider">{label}</p>
+      <div className="flex items-center gap-1.5 text-muted sm:gap-2">
+        <span className={cn("inline-flex shrink-0", accent)}>{icon}</span>
+        <p className="truncate text-[10px] font-medium uppercase tracking-wider sm:text-[11px]">
+          {label}
+        </p>
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">
+      <p className="mt-1.5 text-xl font-semibold tabular-nums tracking-tight sm:mt-2 sm:text-2xl">
         <StatValue value={value} />
-        {suffix ? <span className="ml-1 text-sm font-normal text-muted">{suffix}</span> : null}
+        {suffix ? <span className="ml-1 text-xs font-normal text-muted sm:text-sm">{suffix}</span> : null}
       </p>
     </motion.div>
   );
@@ -144,13 +158,15 @@ function MiniTextStat({
       whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       transition={SPRING}
-      className="glass rounded-2xl p-4 text-left transition-colors hover:border-white/25"
+      className="glass rounded-2xl p-3 text-left transition-colors hover:border-white/25 sm:p-4"
     >
-      <div className="flex items-center gap-2 text-muted">
-        <span className={cn("inline-flex", accent)}>{icon}</span>
-        <p className="text-[11px] font-medium uppercase tracking-wider">{label}</p>
+      <div className="flex items-center gap-1.5 text-muted sm:gap-2">
+        <span className={cn("inline-flex shrink-0", accent)}>{icon}</span>
+        <p className="truncate text-[10px] font-medium uppercase tracking-wider sm:text-[11px]">
+          {label}
+        </p>
       </div>
-      <p className="mt-2 truncate text-lg font-semibold">{text ?? "—"}</p>
+      <p className="mt-1.5 truncate text-base font-semibold sm:mt-2 sm:text-lg">{text ?? "—"}</p>
     </motion.div>
   );
 }
@@ -454,17 +470,17 @@ function ReposSlide({ data }: { data: WrappedData }) {
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ y: -3, scale: 1.015 }}
+              whileHover={{ y: -2, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               transition={SPRING}
-              className="glass block rounded-2xl p-4 text-left transition-colors hover:border-white/30"
+              className="glass block rounded-2xl p-3.5 text-left transition-colors hover:border-white/30 sm:p-4"
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="truncate text-sm font-semibold">
+              <div className="flex items-center justify-between gap-2.5">
+                <p className="min-w-0 truncate text-sm font-semibold">
                   {index === 0 ? "🏆 " : ""}
                   {repo.nameWithOwner}
                 </p>
-                <Badge variant="glass">
+                <Badge variant="glass" className="shrink-0">
                   <Star className="size-3" aria-hidden="true" />
                   {formatNumber(repo.stars)}
                 </Badge>
@@ -660,20 +676,17 @@ function PersonalitySlide({ data }: { data: WrappedData }) {
 
 function SummarySlide({ data }: { data: WrappedData }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-5 py-8">
+    <div className="flex min-h-full flex-col items-center justify-center px-4 py-4 sm:px-6 sm:py-6">
       <div className="w-full max-w-md">
-        <div className="mb-4 text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-accent-2">
+        <div className="mb-3 text-center sm:mb-4">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50 sm:text-[11px]">
             Your yearly summary
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+          <h2 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
             Worth sharing, isn&apos;t it?
           </h2>
         </div>
         <SummaryCard data={data} />
-        <p className="mt-4 text-center text-xs text-muted-2">
-          Use “Share &amp; export” below to download your ID card, story card or summary card.
-        </p>
       </div>
     </div>
   );

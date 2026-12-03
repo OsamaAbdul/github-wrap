@@ -4,6 +4,7 @@ import * as React from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 
+import { LogoMark } from "@/components/shared/logo";
 import { EASE, SPRING, TiltCard } from "@/components/shared/motion";
 
 const BAR_HEIGHTS = [38, 55, 30, 72, 48, 90, 62, 44, 78, 52, 68, 84];
@@ -101,8 +102,10 @@ export function StoryPreview() {
               </div>
 
               <div className="flex items-center gap-2">
-                <div className="size-7 rounded-full bg-[linear-gradient(135deg,#ffffff,#8a8a8a)]" />
-                <div className="h-2.5 w-24 rounded-full bg-white/25" />
+                <LogoMark size={26} />
+                <span className="text-[11px] font-bold lowercase tracking-tight text-white/75">
+                  github wrapped
+                </span>
               </div>
 
               <div>

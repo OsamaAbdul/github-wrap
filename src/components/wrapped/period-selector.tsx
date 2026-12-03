@@ -34,11 +34,11 @@ export function PeriodSelector({
       role="group"
       aria-label="Select a time period"
       className={cn(
-        "no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border bg-surface/80 p-1",
+        "no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-surface/90 p-1",
         className,
       )}
     >
-      <span className="hidden shrink-0 items-center gap-1.5 pl-2 pr-1 text-xs text-muted-2 sm:inline-flex">
+      <span className="hidden shrink-0 items-center gap-1.5 pl-2.5 pr-1 text-[11px] font-medium text-muted-2 sm:inline-flex">
         <CalendarRange className="size-3.5" aria-hidden="true" />
         Period
       </span>
@@ -60,8 +60,8 @@ export function PeriodSelector({
             whileTap={pending || reduceMotion ? undefined : { scale: 0.95 }}
             transition={SPRING}
             className={cn(
-              "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors sm:text-sm",
-              active ? "text-[#050505]" : "text-muted hover:bg-white/10 hover:text-foreground",
+              "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
+              active ? "text-[#050505]" : "text-muted hover:text-foreground",
               pending && !active ? "opacity-60" : null,
             )}
             title={period.range}
@@ -70,7 +70,7 @@ export function PeriodSelector({
               <motion.span
                 layoutId={`period-active-pill-${layoutId}`}
                 transition={SOFT_SPRING}
-                className="shine shadow-glow pointer-events-none absolute inset-0 rounded-full"
+                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white via-[#f0f0f0] to-[#d9d9d9] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_18px_-6px_rgba(255,255,255,0.45)]"
               />
             ) : null}
             <span className="relative z-10 inline-flex items-center gap-1.5">

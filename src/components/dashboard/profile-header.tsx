@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { GithubMark } from "@/components/shared/github-icon";
+import { Logo } from "@/components/shared/logo";
 import { FadeIn, Pressable } from "@/components/shared/motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,12 @@ export function ProfileHeader({
 
   return (
     <FadeIn y={18}>
-      <section className="glass rounded-3xl p-6 sm:p-8">
+      <div className="mb-4 flex items-center justify-between">
+        <Pressable hoverScale={1.03} tapScale={0.96}>
+          <Logo size={26} />
+        </Pressable>
+      </div>
+      <section className="glass rounded-3xl p-4 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
             {profile.avatarUrl ? (
