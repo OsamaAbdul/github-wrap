@@ -1,26 +1,372 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Design tokens — strict black & white, polished and shining.
+   The entire palette is greyscale: pure black canvas, chrome-white accents,
+   silver mid-tones. No hues anywhere.
+   ------------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --surface: #0e0e0e;
+  --surface-2: #161616;
+  --surface-3: #1f1f1f;
+  --border: #1d1d1d;
+  --border-strong: #2e2e2e;
+  --foreground: #ffffff;
+  --muted: #a1a1a1;
+  --muted-2: #6e6e6e;
+  --accent: #ffffff;
+  --accent-2: #d4d4d4;
+  --green: #e5e5e5;
+  --pink: #b9b9b9;
+  --amber: #f2f2f2;
+  --danger: #ffffff;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-green: var(--green);
+  --color-pink: var(--pink);
+  --color-amber: var(--amber);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------ */
+
+* {
+  border-color: var(--border);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Chrome & shine effects
+   ------------------------------------------------------------------------ */
+
+/* Metallic, light-catching headline treatment */
+.text-gradient {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f2f2f2 30%,
+    #bdbdbd 49%,
+    #ffffff 62%,
+    #e8e8e8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-warm {
+  background: linear-gradient(180deg, #ffffff 0%, #cfcfcf 55%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glossy panel: dark body with a light-catching top edge */
+.glass {
+  background:
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 38%,
+      rgba(255, 255, 255, 0.05) 100%
+    ),
+    color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.glass-strong {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 45%),
+    color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Polished white surface with a specular sweep — primary CTAs, chips, badges */
+.shine {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 55%, #d9d9d9 100%);
+  color: #050505;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.12) inset,
+    0 10px 30px -10px rgba(255, 255, 255, 0.35);
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.85) 42%,
+    rgba(255, 255, 255, 0.2) 52%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+
+.shine:hover::after {
+  transform: translateX(120%);
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 110% 85% at 50% 0%, #000 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 110% 85% at 50% 0%, #000 25%, transparent 78%);
+}
+
+/* ---------------------------------------------------------------------------
+   Ambient light
+   ------------------------------------------------------------------------ */
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 55vw;
+  height: 55vw;
+  min-width: 420px;
+  min-height: 420px;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: 0.14;
+}
+
+.aurora::before {
+  top: -18%;
+  left: -12%;
+  background: radial-gradient(circle at 35% 40%, #ffffff, transparent 62%);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+
+.aurora::after {
+  top: -22%;
+  right: -14%;
+  background: radial-gradient(circle at 60% 45%, #c9c9c9, transparent 62%);
+  animation: aurora-drift 26s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 8%, 0) scale(1.14);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Card finishes — security-print textures (banknote / ID-card guilloché)
+   ------------------------------------------------------------------------ */
+
+.guilloche {
+  background-image:
+    repeating-radial-gradient(
+      circle at 16% 112%,
+      transparent 0 9px,
+      rgba(255, 255, 255, 0.05) 9px 10px
+    ),
+    repeating-radial-gradient(
+      circle at 84% -12%,
+      transparent 0 11px,
+      rgba(255, 255, 255, 0.04) 11px 12px
+    );
+}
+
+.foil-sheen {
+  background:
+    linear-gradient(
+      118deg,
+      transparent 22%,
+      rgba(255, 255, 255, 0.11) 38%,
+      rgba(255, 255, 255, 0.03) 47%,
+      transparent 62%
+    );
+}
+
+.micro-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Tab-switch fade for card previews (opacity only — safe with transforms) */
+.card-fade {
+  animation: card-fade 0.35s ease-out;
+}
+
+@keyframes card-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion utilities
+   ------------------------------------------------------------------------ */
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.09),
+    transparent
+  );
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.float-slow {
+  animation: float 9s ease-in-out infinite;
+}
+
+.float-slower {
+  animation: float 13s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Marquee band (rotated ticker) */
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Elevation
+   ------------------------------------------------------------------------ */
+
+.shadow-glow {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 18px 50px -18px rgba(255, 255, 255, 0.28);
+}
+
+.shadow-card {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    0 22px 60px -32px rgba(0, 0, 0, 0.9);
+}
+
+.thin-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after,
+  .shimmer::after,
+  .animate-marquee,
+  .float-slow,
+  .float-slower {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
